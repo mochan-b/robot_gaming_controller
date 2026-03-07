@@ -1,0 +1,9 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Web
+web/node_modules/
+
+# OS
+.DS_Store
