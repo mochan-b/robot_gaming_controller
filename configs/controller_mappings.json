@@ -1,0 +1,61 @@
+{
+  "_comment": "Per-controller axis/button mappings for pygame.joystick (raw SDL indices).",
+  "_dpad_type": "'hat' uses joystick hat 0; 'axis' uses two axes (with optional y_invert)",
+  "_trigger_range": "Trigger axis resting value and fully-pressed value: [-1,1] or [0,1]",
+
+  "default": {
+    "axis_left_x":  0,
+    "axis_left_y":  1,
+    "axis_right_x": 3,
+    "axis_right_y": 4,
+    "axis_lt":      2,
+    "axis_rt":      5,
+    "trigger_range": [-1, 1],
+    "dpad_type":    "hat",
+    "hat_index":    0,
+    "btn_a":  0,
+    "btn_b":  1,
+    "btn_x":  2,
+    "btn_y":  3,
+    "btn_lb": 4,
+    "btn_rb": 5
+  },
+
+  "Generic X-Box pad": {
+    "axis_left_x":  0,
+    "axis_left_y":  1,
+    "axis_right_x": 3,
+    "axis_right_y": 4,
+    "axis_lt":      2,
+    "axis_rt":      5,
+    "trigger_range": [-1, 1],
+    "dpad_type":    "axis",
+    "dpad_axis_x":  6,
+    "dpad_axis_y":  7,
+    "dpad_y_invert": true,
+    "btn_a":  0,
+    "btn_b":  1,
+    "btn_x":  2,
+    "btn_y":  3,
+    "btn_lb": 4,
+    "btn_rb": 5
+  },
+
+  "Google LLC Stadia Controller rev. A": {
+    "axis_left_x":  0,
+    "axis_left_y":  1,
+    "axis_right_x": 2,
+    "axis_right_y": 3,
+    "axis_lt":      5,
+    "axis_rt":      4,
+    "trigger_range": [0, 1],
+    "dpad_type":    "hat",
+    "hat_index":    0,
+    "btn_a":  0,
+    "btn_b":  1,
+    "btn_x":  2,
+    "btn_y":  3,
+    "btn_lb": 4,
+    "btn_rb": 5
+  }
+}
