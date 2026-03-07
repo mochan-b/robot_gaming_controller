@@ -18,7 +18,9 @@
     "btn_x":  2,
     "btn_y":  3,
     "btn_lb": 4,
-    "btn_rb": 5
+    "btn_rb": 5,
+    "btn_l3": 9,
+    "btn_r3": 10
   },
 
   "Generic X-Box pad": {
@@ -38,7 +40,9 @@
     "btn_x":  2,
     "btn_y":  3,
     "btn_lb": 4,
-    "btn_rb": 5
+    "btn_rb": 5,
+    "btn_l3": 9,
+    "btn_r3": 10
   },
 
   "Google LLC Stadia Controller rev. A": {
@@ -56,6 +60,8 @@
     "btn_x":  2,
     "btn_y":  3,
     "btn_lb": 4,
-    "btn_rb": 5
+    "btn_rb": 5,
+    "btn_l3": 9,
+    "btn_r3": 10
   }
 }

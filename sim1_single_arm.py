@@ -52,9 +52,9 @@ def read_velocity(gs: GamepadState) -> np.ndarray:
     v_ee = np.zeros(6)
     v_ee[0] = lx * TRANSLATE_SPEED   # X
     v_ee[1] = ly * TRANSLATE_SPEED   # Y
-    v_ee[2] = dz * TRANSLATE_SPEED   # Z
-    v_ee[3] = rx * ROTATE_SPEED      # roll
-    v_ee[4] = ry * ROTATE_SPEED      # pitch
+    v_ee[2] = dz * TRANSLATE_SPEED   # Z (always world up)
+    v_ee[3] = -ry * ROTATE_SPEED      # roll
+    v_ee[4] = rx * ROTATE_SPEED      # pitch
     if gs.button_held("a"):
         v_ee[5] += YAW_RATE
     if gs.button_held("b"):
@@ -83,8 +83,8 @@ def main() -> None:
     print("  D-pad up/down → translate Z")
     print("  Right stick   → roll/pitch")
     print("  A / B held    → yaw +/−")
-    print("  LB or RB      → toggle gripper\n")
-
+    print("  LB or RB      → toggle gripper")
+  
     with mujoco.viewer.launch_passive(model, data) as viewer:
         while viewer.is_running():
             gs.update()

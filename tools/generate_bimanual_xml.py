@@ -85,7 +85,8 @@ def prefix_element(elem: ET.Element, prefix: str, inside_tendon: bool = False,
         )
 
 
-def make_arm(panda_root: ET.Element, prefix: str, base_pos: str) -> dict:
+def make_arm(panda_root: ET.Element, prefix: str, base_pos: str,
+             base_quat: str | None = None) -> dict:
     """
     Extract the key sub-sections from panda.xml and return a dict of
     prefixed copies:
@@ -99,6 +100,8 @@ def make_arm(panda_root: ET.Element, prefix: str, base_pos: str) -> dict:
     worldbody = panda_root.find("worldbody")
     link0 = copy.deepcopy(worldbody.find("body[@name='link0']"))
     link0.set("pos", base_pos)  # place arm at desired position
+    if base_quat is not None:
+        link0.set("quat", base_quat)
     prefix_element(link0, prefix)
 
     # ---- tendon ----
@@ -147,8 +150,11 @@ def generate(output_path: Path) -> None:
     tree = ET.parse(panda_xml_path)
     root = tree.getroot()  # <mujoco model="panda">
 
-    left = make_arm(root, "left_", "0 -0.5 0")
-    right = make_arm(root, "right_", "0 0.5 0")
+    # Rotate bases so arms face each other along the Y axis:
+    #   left  at Y=-0.5, rotated +90° around Z  → faces +Y (toward right arm)
+    #   right at Y=+0.5, rotated -90° around Z  → faces -Y (toward left arm)
+    left  = make_arm(root, "left_",  "0 -0.7 0", base_quat="0.7071 0 0  0.7071")
+    right = make_arm(root, "right_", "0  0.7 0", base_quat="0.7071 0 0 -0.7071")
 
     # --- Build combined scene ---
     scene = ET.Element("mujoco")
