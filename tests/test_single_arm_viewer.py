@@ -26,7 +26,7 @@ def main():
     print(f"Loading: {MODEL}")
     model = mujoco.MjModel.from_xml_path(str(MODEL))
     data  = mujoco.MjData(model)
-    mujoco.mj_setKeyframe(model, data, 0)  # "home" pose
+    mujoco.mj_resetDataKeyframe(model, data, 0)  # "home" pose
     mujoco.mj_forward(model, data)
 
     print(f"  Joints:    {model.njnt}")
