@@ -25,6 +25,7 @@
       position: fixed;
       top: 0; left: 0; right: 0;
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: 12px;
       padding: 8px 16px;
@@ -71,6 +72,109 @@
     }
     .sim-btn:hover  { background: rgba(58,154,170,0.15); }
     .sim-btn.active { background: rgba(58,154,170,0.25); color: #7de0f0; border-color: #5bbccc; }
+    .sim-btn:disabled {
+      cursor: default;
+      opacity: 0.45;
+      background: transparent;
+      color: #607080;
+      border-color: #334556;
+    }
+
+    #mapping-panel {
+      position: fixed;
+      top: 54px;
+      right: 16px;
+      width: min(360px, calc(100vw - 32px));
+      display: none;
+      padding: 12px;
+      background: rgba(8, 12, 18, 0.88);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(91, 200, 232, 0.18);
+      border-radius: 8px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      z-index: 20;
+    }
+
+    #mapping-panel.visible { display: block; }
+
+    .mapping-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .mapping-title {
+      font-size: 12px;
+      font-weight: bold;
+      color: #7de0f0;
+      letter-spacing: 0.04em;
+    }
+
+    #mapping-controller {
+      font-size: 10px;
+      color: #90a9bb;
+      text-align: right;
+      max-width: 180px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .mapping-copy {
+      margin-bottom: 10px;
+      font-size: 10px;
+      line-height: 1.5;
+      color: #7f94a5;
+    }
+
+    #mapping-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .mapping-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 6px;
+    }
+
+    .mapping-name {
+      font-size: 10.5px;
+      color: #c8d8e8;
+    }
+
+    .mapping-value {
+      font-size: 10px;
+      color: #9ac8d8;
+      white-space: nowrap;
+    }
+
+    .mapping-capture {
+      padding-inline: 8px;
+      min-width: 82px;
+    }
+
+    #mapping-message {
+      min-height: 18px;
+      margin-top: 10px;
+      font-size: 10px;
+      color: #88a0b8;
+    }
+
+    .mapping-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 10px;
+    }
 
     /* ── bottom controls legend ──────────────────────────── */
     #controls {
@@ -101,9 +205,25 @@
     <span id="title">Franka Robot Controller</span>
     <span id="status">Initialising...</span>
     <span id="gp-status"></span>
+    <button class="sim-btn" id="btn-map">Map Controller</button>
     <button class="sim-btn" id="btn-reset">Reset Home</button>
     <button class="sim-btn" id="btn-sim1" onclick="location.href=location.pathname">Single Arm</button>
     <button class="sim-btn" id="btn-sim2" onclick="location.href=location.pathname+'?sim=2'">Bimanual</button>
+  </div>
+
+  <div id="mapping-panel" aria-live="polite">
+    <div class="mapping-head">
+      <span class="mapping-title">Controller Mapping</span>
+      <span id="mapping-controller"></span>
+    </div>
+    <p class="mapping-copy">Rebind the logical controls used by the web sim. Click Capture, then press the physical button you want to assign.</p>
+    <div id="mapping-rows"></div>
+    <div id="mapping-message"></div>
+    <div class="mapping-actions">
+      <button class="sim-btn" id="btn-map-save">Save</button>
+      <button class="sim-btn" id="btn-map-reset">Reset Defaults</button>
+      <button class="sim-btn" id="btn-map-close">Close</button>
+    </div>
   </div>
 
   <!-- control legend -->

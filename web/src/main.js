@@ -8,6 +8,7 @@
 
 import { GamepadState }                              from './gamepad.js';
 import { KeyboardState }                             from './keyboard.js';
+import { GamepadMappingTool }                        from './mapping_tool.js';
 import { initMujoco, loadMujocoModel }               from './mujoco_loader.js';
 import { setupRenderer, buildBodyGroups, updateBodyGroups } from './renderer.js';
 import { Sim1 } from './sim1.js';
@@ -99,6 +100,7 @@ async function main() {
   const gamepad = new GamepadState();
   const keyboard = new KeyboardState(simId);
   const input    = new CombinedInputState(gamepad, keyboard);
+  const mappingTool = new GamepadMappingTool({ gamepad, setStatus });
   window.addEventListener('beforeunload', () => keyboard.dispose(), { once: true });
 
   resetBtn?.addEventListener('click', () => {
@@ -127,8 +129,11 @@ async function main() {
 
     gamepad.update();
     keyboard.update();
+    mappingTool.update();
 
-    sim.update(input);
+    if (!mappingTool.isCapturing) {
+      sim.update(input);
+    }
     updateBodyGroups(bodyGroups, sim.data);
 
     three.controls.update();
