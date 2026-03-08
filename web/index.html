@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Franka Robot Controller</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #111a24;
+      color: #c8d8e8;
+      font-family: 'Courier New', monospace;
+      overflow: hidden;
+    }
+
+    #canvas {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+    }
+
+    /* ── top bar ─────────────────────────────────────────── */
+    #topbar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 16px;
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(4px);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      z-index: 10;
+    }
+
+    #title {
+      font-size: 13px;
+      font-weight: bold;
+      color: #5bc8e8;
+      letter-spacing: 0.05em;
+      white-space: nowrap;
+    }
+
+    #status {
+      font-size: 11px;
+      color: #88a0b8;
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    #gp-status {
+      font-size: 11px;
+      color: #6a8;
+      white-space: nowrap;
+    }
+
+    .sim-btn {
+      padding: 3px 12px;
+      border: 1px solid #3a6a8a;
+      border-radius: 3px;
+      background: transparent;
+      color: #3a9aaa;
+      cursor: pointer;
+      font-size: 11px;
+      font-family: inherit;
+      transition: background 0.15s, color 0.15s;
+      white-space: nowrap;
+    }
+    .sim-btn:hover  { background: rgba(58,154,170,0.15); }
+    .sim-btn.active { background: rgba(58,154,170,0.25); color: #7de0f0; border-color: #5bbccc; }
+
+    /* ── bottom controls legend ──────────────────────────── */
+    #controls {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      padding: 8px 16px;
+      background: rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(4px);
+      border-top: 1px solid rgba(255,255,255,0.08);
+      font-size: 10.5px;
+      color: #7890a0;
+      line-height: 1.8;
+      z-index: 10;
+    }
+
+    .ctrl-row { display: flex; flex-wrap: wrap; gap: 0 24px; }
+    .ctrl-key { color: #9ac8d8; }
+
+    #controls-sim1, #controls-sim2 { display: none; }
+    #controls-sim1.visible, #controls-sim2.visible { display: block; }
+  </style>
+</head>
+<body>
+  <canvas id="canvas"></canvas>
+
+  <!-- top bar -->
+  <div id="topbar">
+    <span id="title">Franka Robot Controller</span>
+    <span id="status">Initialising...</span>
+    <span id="gp-status"></span>
+    <button class="sim-btn" id="btn-sim1" onclick="location.href=location.pathname">Single Arm</button>
+    <button class="sim-btn" id="btn-sim2" onclick="location.href=location.pathname+'?sim=2'">Bimanual</button>
+  </div>
+
+  <!-- control legend -->
+  <div id="controls">
+    <div id="controls-sim1">
+      <div class="ctrl-row">
+        <span><span class="ctrl-key">Left stick</span> → X/Y translate</span>
+        <span><span class="ctrl-key">D-pad ↑↓</span> → Z translate</span>
+        <span><span class="ctrl-key">Right stick</span> → Roll/Pitch rotate</span>
+        <span><span class="ctrl-key">A / B</span> → Yaw +/−</span>
+        <span><span class="ctrl-key">LB / RB</span> → Toggle gripper</span>
+      </div>
+    </div>
+    <div id="controls-sim2">
+      <div class="ctrl-row">
+        <span><span class="ctrl-key">Left stick</span> → L-arm X/Y</span>
+        <span><span class="ctrl-key">LT + Left stick</span> → L-arm rotate</span>
+        <span><span class="ctrl-key">D-pad ↑↓</span> → L-arm Z / yaw</span>
+        <span><span class="ctrl-key">LB</span> → L gripper</span>
+      </div>
+      <div class="ctrl-row">
+        <span><span class="ctrl-key">Right stick</span> → R-arm X/Y</span>
+        <span><span class="ctrl-key">RT + Right stick</span> → R-arm rotate</span>
+        <span><span class="ctrl-key">Y / A</span> → R-arm Z / yaw</span>
+        <span><span class="ctrl-key">RB</span> → R gripper</span>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
