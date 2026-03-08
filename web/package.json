@@ -1,7 +1,7 @@
 {
   "name": "robot-controller-web",
   "version": "1.0.0",
-  "description": "MuJoCo Franka robot simulation in the browser",
+  "description": "MuJoCo robot simulation in the browser",
   "type": "module",
   "scripts": {
     "dev":     "vite",

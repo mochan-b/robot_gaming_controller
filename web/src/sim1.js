@@ -1,7 +1,7 @@
 /**
- * Single-arm Franka simulation — browser port of sim1_single_arm.py.
+ * Single-arm simulation.
  *
- * Control mapping (mirrors Python version):
+ * Control mapping (mirrors the Python version):
  *   Left stick X/Y    → EE translate X/Y
  *   D-pad up/down     → EE translate Z
  *   Right stick X/Y   → EE roll/pitch
@@ -12,22 +12,15 @@
 
 import { IKSolver } from './ik_solver.js';
 
-const MODEL_URL = '/models/franka_emika_panda/scene.xml';
-
-const JOINT_NAMES  = ['joint1','joint2','joint3','joint4','joint5','joint6','joint7'];
-const CTRL_INDICES = [0, 1, 2, 3, 4, 5, 6];
-const GRIPPER_IDX  = 7;
-const GRIPPER_OPEN   = 255;
-const GRIPPER_CLOSED = 0;
-
 const TRANSLATE_SPEED = 0.3;
 const ROTATE_SPEED    = 1.2;
 const YAW_RATE        = 1.2;
 const DT              = 0.002;
 
 export class Sim1 {
-  constructor() {
-    this.modelUrl = MODEL_URL;
+  constructor(config) {
+    this.config   = config;
+    this.modelUrl = config.modelUrl;
     this.model    = null;
     this.data     = null;
     this.meshUrls = null;
@@ -35,7 +28,7 @@ export class Sim1 {
     this._solver  = null;
   }
 
-  get description() { return 'Single Arm'; }
+  get description() { return this.config.description; }
 
   /**
    * @param {object}   mujoco           - mujoco-js module (from initMujoco())
@@ -44,27 +37,27 @@ export class Sim1 {
    */
   async load(mujoco, loadMujocoModel) {
     this._mujoco = mujoco;
-    const result = await loadMujocoModel(mujoco, MODEL_URL);
+    const result = await loadMujocoModel(mujoco, this.modelUrl);
     this.model    = result.model;
     this.data     = result.data;
     this.meshUrls = result.meshUrls;
 
     this._solver = new IKSolver(
       mujoco, this.model, this.data,
-      'ee_site', JOINT_NAMES, CTRL_INDICES,
+      this.config.arm.ikSite,
+      this.config.arm.jointNames,
+      this.config.arm.ctrlIndices,
     );
 
     return result;
   }
 
   update(gs) {
-    if (!this._loggedPos) {
-      console.log("sim1 first frame geom_xpos:", Array.from(this.data.geom_xpos).slice(0, 15));
-      this._loggedPos = true;
-    }
     const vEe = this._readVelocity(gs);
     this._solver.step(this.data, vEe, DT);
-    this.data.ctrl[GRIPPER_IDX] = gs.leftGripperOpen ? GRIPPER_OPEN : GRIPPER_CLOSED;
+    this.data.ctrl[this.config.gripper.index] = gs.leftGripperOpen
+      ? this.config.gripper.open
+      : this.config.gripper.closed;
     this._mujoco.mj_step(this.model, this.data);
   }
 

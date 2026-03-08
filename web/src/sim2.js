@@ -1,5 +1,5 @@
 /**
- * Bimanual Franka simulation — browser port of sim2_bimanual.py.
+ * Bimanual simulation.
  *
  * Left arm:
  *   LT not held → Left stick X/Y = translate X/Y,  D-pad up/down = translate Z
@@ -14,27 +14,14 @@
 
 import { IKSolver } from './ik_solver.js';
 
-const MODEL_URL = '/models/franka_emika_panda/scene_bimanual.xml';
-
-const LEFT_JOINT_NAMES  = ['left_joint1','left_joint2','left_joint3','left_joint4',
-                            'left_joint5','left_joint6','left_joint7'];
-const RIGHT_JOINT_NAMES = ['right_joint1','right_joint2','right_joint3','right_joint4',
-                            'right_joint5','right_joint6','right_joint7'];
-
-const LEFT_CTRL_INDICES  = [0, 1, 2, 3, 4, 5, 6];
-const LEFT_GRIPPER_IDX   = 7;
-const RIGHT_CTRL_INDICES = [8, 9, 10, 11, 12, 13, 14];
-const RIGHT_GRIPPER_IDX  = 15;
-const GRIPPER_OPEN   = 255;
-const GRIPPER_CLOSED = 0;
-
 const TRANSLATE_SPEED = 0.3;
 const ROTATE_SPEED    = 1.2;
 const DT              = 0.002;
 
 export class Sim2 {
-  constructor() {
-    this.modelUrl     = MODEL_URL;
+  constructor(config) {
+    this.config       = config;
+    this.modelUrl     = config.modelUrl;
     this.model        = null;
     this.data         = null;
     this.meshUrls     = null;
@@ -43,22 +30,26 @@ export class Sim2 {
     this._rightSolver = null;
   }
 
-  get description() { return 'Bimanual'; }
+  get description() { return this.config.description; }
 
   async load(mujoco, loadMujocoModel) {
     this._mujoco = mujoco;
-    const result = await loadMujocoModel(mujoco, MODEL_URL);
+    const result = await loadMujocoModel(mujoco, this.modelUrl);
     this.model    = result.model;
     this.data     = result.data;
     this.meshUrls = result.meshUrls;
 
     this._leftSolver = new IKSolver(
       mujoco, this.model, this.data,
-      'left_ee_site', LEFT_JOINT_NAMES, LEFT_CTRL_INDICES,
+      this.config.leftArm.ikSite,
+      this.config.leftArm.jointNames,
+      this.config.leftArm.ctrlIndices,
     );
     this._rightSolver = new IKSolver(
       mujoco, this.model, this.data,
-      'right_ee_site', RIGHT_JOINT_NAMES, RIGHT_CTRL_INDICES,
+      this.config.rightArm.ikSite,
+      this.config.rightArm.jointNames,
+      this.config.rightArm.ctrlIndices,
     );
 
     return result;
@@ -67,8 +58,12 @@ export class Sim2 {
   update(gs) {
     this._leftSolver.step(this.data,  this._readLeftVelocity(gs),  DT);
     this._rightSolver.step(this.data, this._readRightVelocity(gs), DT);
-    this.data.ctrl[LEFT_GRIPPER_IDX]  = gs.leftGripperOpen  ? GRIPPER_OPEN : GRIPPER_CLOSED;
-    this.data.ctrl[RIGHT_GRIPPER_IDX] = gs.rightGripperOpen ? GRIPPER_OPEN : GRIPPER_CLOSED;
+    this.data.ctrl[this.config.leftGripper.index] = gs.leftGripperOpen
+      ? this.config.leftGripper.open
+      : this.config.leftGripper.closed;
+    this.data.ctrl[this.config.rightGripper.index] = gs.rightGripperOpen
+      ? this.config.rightGripper.open
+      : this.config.rightGripper.closed;
     this._mujoco.mj_step(this.model, this.data);
   }
 

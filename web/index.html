@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Franka Robot Controller</title>
+  <title>Robot Controller</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -202,13 +202,15 @@
 
   <!-- top bar -->
   <div id="topbar">
-    <span id="title">Franka Robot Controller</span>
+    <span id="title">Robot Controller</span>
     <span id="status">Initialising...</span>
     <span id="gp-status"></span>
+    <button class="sim-btn" id="btn-robot-franka">Franka</button>
+    <button class="sim-btn" id="btn-robot-ur10e">UR10e</button>
     <button class="sim-btn" id="btn-map">Map Controller</button>
     <button class="sim-btn" id="btn-reset">Reset Home</button>
-    <button class="sim-btn" id="btn-sim1" onclick="location.href=location.pathname">Single Arm</button>
-    <button class="sim-btn" id="btn-sim2" onclick="location.href=location.pathname+'?sim=2'">Bimanual</button>
+    <button class="sim-btn" id="btn-sim1">Single Arm</button>
+    <button class="sim-btn" id="btn-sim2">Bimanual</button>
   </div>
 
   <div id="mapping-panel" aria-live="polite">

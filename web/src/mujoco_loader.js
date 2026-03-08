@@ -91,7 +91,7 @@ async function _loadXmlFile(mujoco, url, vfsDir, loaded, meshUrls) {
   // Base URL for mesh fetches
   const meshBaseUrl = isAbsolute
     ? baseDir + 'assets/'
-    : baseDir + rawMeshdir + '/';
+    : baseDir + rawMeshdir.replace(/\/$/, '') + '/';
 
   // Fetch and write all mesh files
   const meshEls = [...doc.querySelectorAll('asset > mesh')];

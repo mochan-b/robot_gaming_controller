@@ -138,6 +138,11 @@ export async function buildBodyGroups(three, mujoco, model, data, meshUrls) {
       model.mesh_pos[meshId * 3 + 1],
       model.mesh_pos[meshId * 3 + 2]
     ] : [0, 0, 0];
+    const mScale = meshId >= 0 && model.mesh_scale ? [
+      model.mesh_scale[meshId * 3],
+      model.mesh_scale[meshId * 3 + 1],
+      model.mesh_scale[meshId * 3 + 2]
+    ] : [1, 1, 1];
     const mQuat = meshId >= 0 ? [
       model.mesh_quat[meshId * 4],
       model.mesh_quat[meshId * 4 + 1],
@@ -149,14 +154,14 @@ export async function buildBodyGroups(three, mujoco, model, data, meshUrls) {
       loadMesh(url)
         .then(result => {
           if (result.isBufferGeometry) {
-            _applyMeshLocalFrame(result, mPos, mQuat);
+            _applyMeshLocalFrame(result, mScale, mPos, mQuat);
             const mesh = new THREE.Mesh(result, mat);
             mesh.castShadow = mesh.receiveShadow = true;
             group.add(mesh);
           } else {
             result.traverse(child => {
               if (child.isMesh) {
-                _applyMeshLocalFrame(child.geometry, mPos, mQuat);
+                _applyMeshLocalFrame(child.geometry, mScale, mPos, mQuat);
                 child.material = mat;
                 child.castShadow = child.receiveShadow = true;
               }
@@ -229,9 +234,10 @@ function _resolveGeomRgba(model, gi, matId) {
   return [0.7, 0.7, 0.7, 1.0];
 }
 
-function _applyMeshLocalFrame(geometry, meshPos, meshQuatWxyz) {
+function _applyMeshLocalFrame(geometry, meshScale, meshPos, meshQuatWxyz) {
   // Raw mesh assets are stored in a per-mesh local frame; convert them into
   // MuJoCo's mesh frame expected by geom_xpos/geom_xmat.
+  geometry.scale(meshScale[0], meshScale[1], meshScale[2]);
   geometry.translate(-meshPos[0], -meshPos[1], -meshPos[2]);
 
   _meshQuat.set(

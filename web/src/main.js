@@ -2,8 +2,8 @@
  * Browser simulation entry point.
  *
  * URL params:
- *   ?sim=1  (default) → single arm
- *   ?sim=2            → bimanual
+ *   ?robot=franka|ur10e
+ *   ?sim=1|2
  */
 
 import { GamepadState }                              from './gamepad.js';
@@ -11,6 +11,7 @@ import { KeyboardState }                             from './keyboard.js';
 import { GamepadMappingTool }                        from './mapping_tool.js';
 import { initMujoco, loadMujocoModel }               from './mujoco_loader.js';
 import { setupRenderer, buildBodyGroups, updateBodyGroups } from './renderer.js';
+import { buildSimUrl, getRobotConfig, getSimConfig, normalizeRobotId, normalizeSimId } from './robot_configs.js';
 import { Sim1 } from './sim1.js';
 import { Sim2 } from './sim2.js';
 
@@ -53,11 +54,46 @@ class CombinedInputState {
 window.addEventListener('gamepadconnected',    e => setGpStatus(`Gamepad: ${e.gamepad.id}`));
 window.addEventListener('gamepaddisconnected', () => setGpStatus('Gamepad: not connected'));
 
-async function main() {
-  const simId = new URLSearchParams(location.search).get('sim') === '2' ? 2 : 1;
+function readSelection() {
+  const params = new URLSearchParams(location.search);
+  const robotId = normalizeRobotId(params.get('robot'));
+  const simId = normalizeSimId(Number(params.get('sim')));
+  return { robotId, simId };
+}
 
-  document.getElementById(`btn-sim${simId}`)?.classList.add('active');
-  document.getElementById(`controls-sim${simId}`)?.classList.add('visible');
+function applySelectionUi({ robotId, simId }) {
+  for (const id of [1, 2]) {
+    document.getElementById(`btn-sim${id}`)?.classList.toggle('active', id === simId);
+    document.getElementById(`controls-sim${id}`)?.classList.toggle('visible', id === simId);
+  }
+
+  for (const [id, buttonRobotId] of [['btn-robot-franka', 'franka'], ['btn-robot-ur10e', 'ur10e']]) {
+    const isActive = buttonRobotId === robotId;
+    document.getElementById(id)?.classList.toggle('active', isActive);
+  }
+}
+
+function wireSelectionButtons({ robotId, simId }) {
+  for (const id of [1, 2]) {
+    document.getElementById(`btn-sim${id}`)?.addEventListener('click', () => {
+      location.assign(buildSimUrl(robotId, id));
+    });
+  }
+
+  for (const [buttonId, nextRobotId] of [['btn-robot-franka', 'franka'], ['btn-robot-ur10e', 'ur10e']]) {
+    document.getElementById(buttonId)?.addEventListener('click', () => {
+      location.assign(buildSimUrl(nextRobotId, simId));
+    });
+  }
+}
+
+async function main() {
+  const { robotId, simId } = readSelection();
+  const robot = getRobotConfig(robotId);
+  const simConfig = getSimConfig(robotId, simId);
+
+  applySelectionUi({ robotId, simId });
+  wireSelectionButtons({ robotId, simId });
 
   const three = setupRenderer(canvas, simId);
 
@@ -73,7 +109,7 @@ async function main() {
   }
 
   // ── Simulation ──────────────────────────────────────────────────────────────
-  const sim = simId === 2 ? new Sim2() : new Sim1();
+  const sim = simId === 2 ? new Sim2(simConfig) : new Sim1(simConfig);
   setStatus(`Loading ${sim.description} model...`);
 
   let result;
@@ -121,7 +157,7 @@ async function main() {
   });
 
   setGpStatus('Gamepad: not connected — press any button to activate');
-  setStatus('Ready — use gamepad or keyboard controls.');
+  setStatus(`Ready — ${robot.label} ${simId === 2 ? 'bimanual' : 'single-arm'} controls active.`);
 
   // ── Render loop ─────────────────────────────────────────────────────────────
   function loop() {
