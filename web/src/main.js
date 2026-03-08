@@ -16,6 +16,7 @@ import { Sim2 } from './sim2.js';
 const canvas   = document.getElementById('canvas');
 const statusEl = document.getElementById('status');
 const gpEl     = document.getElementById('gp-status');
+const resetBtn = document.getElementById('btn-reset');
 
 const setStatus   = msg => { if (statusEl) statusEl.textContent = msg; };
 const setGpStatus = msg => { if (gpEl)     gpEl.textContent = msg; };
@@ -99,6 +100,23 @@ async function main() {
   const keyboard = new KeyboardState(simId);
   const input    = new CombinedInputState(gamepad, keyboard);
   window.addEventListener('beforeunload', () => keyboard.dispose(), { once: true });
+
+  resetBtn?.addEventListener('click', () => {
+    if (!sim.model || !sim.data || sim.model.nkey < 1) {
+      setStatus('No home keyframe available for this model.');
+      return;
+    }
+
+    mujoco.mj_resetDataKeyframe(sim.model, sim.data, 0);
+    mujoco.mj_forward(sim.model, sim.data);
+
+    // Keep controller state aligned with the home keyframe gripper-open pose.
+    gamepad.leftGripperOpen = true;
+    gamepad.rightGripperOpen = true;
+
+    updateBodyGroups(bodyGroups, sim.data);
+    setStatus('Reset to home.');
+  });
 
   setGpStatus('Gamepad: not connected — press any button to activate');
   setStatus('Ready — use gamepad or keyboard controls.');
