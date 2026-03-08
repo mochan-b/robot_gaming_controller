@@ -18,8 +18,9 @@ const YAW_RATE        = 1.2;
 const DT              = 0.002;
 
 export class Sim1 {
-  constructor(config) {
+  constructor(config, speed) {
     this.config   = config;
+    this.speed    = speed;
     this.modelUrl = config.modelUrl;
     this.model    = null;
     this.data     = null;
@@ -65,13 +66,14 @@ export class Sim1 {
     const [lx, ly] = gs.leftStick();
     const [rx, ry] = gs.rightStick();
     const [, dz]   = gs.dpad();
+    const speedScale = this.speed?.multiplier ?? 1;
     return [
-      lx  * TRANSLATE_SPEED,
-      ly  * TRANSLATE_SPEED,
-      dz  * TRANSLATE_SPEED,
-      -ry * ROTATE_SPEED,
-      rx  * ROTATE_SPEED,
-      (gs.buttonHeld('a') ? YAW_RATE : 0) + (gs.buttonHeld('b') ? -YAW_RATE : 0),
+      lx  * TRANSLATE_SPEED * speedScale,
+      ly  * TRANSLATE_SPEED * speedScale,
+      dz  * TRANSLATE_SPEED * speedScale,
+      -ry * ROTATE_SPEED * speedScale,
+      rx  * ROTATE_SPEED * speedScale,
+      ((gs.buttonHeld('a') ? YAW_RATE : 0) + (gs.buttonHeld('b') ? -YAW_RATE : 0)) * speedScale,
     ];
   }
 }

@@ -19,9 +19,12 @@ const canvas   = document.getElementById('canvas');
 const statusEl = document.getElementById('status');
 const gpEl     = document.getElementById('gp-status');
 const resetBtn = document.getElementById('btn-reset');
+const speedSliderEl = document.getElementById('speed-slider');
+const speedValueEl  = document.getElementById('speed-value');
 
 const setStatus   = msg => { if (statusEl) statusEl.textContent = msg; };
 const setGpStatus = msg => { if (gpEl)     gpEl.textContent = msg; };
+const formatSpeed = value => `${value.toFixed(2)}x`;
 
 const clampUnit = v => Math.max(-1, Math.min(1, v));
 const addVec2 = (a, b) => [
@@ -48,6 +51,37 @@ class CombinedInputState {
 
   buttonHeld(name) {
     return this._gamepad.buttonHeld(name) || this._keyboard.buttonHeld(name);
+  }
+}
+
+class SpeedState {
+  constructor(inputEl, valueEl, defaultValue = 1) {
+    this._inputEl = inputEl;
+    this._valueEl = valueEl;
+    this._value = defaultValue;
+
+    if (this._inputEl) {
+      this._inputEl.value = defaultValue.toFixed(2);
+      this._inputEl.addEventListener('input', () => {
+        this.set(Number(this._inputEl.value));
+      });
+    }
+
+    this._render();
+  }
+
+  get multiplier() {
+    return this._value;
+  }
+
+  set(value) {
+    this._value = Number.isFinite(value) ? value : 1;
+    this._render();
+  }
+
+  _render() {
+    if (this._inputEl) this._inputEl.value = this._value.toFixed(2);
+    if (this._valueEl) this._valueEl.textContent = formatSpeed(this._value);
   }
 }
 
@@ -91,6 +125,7 @@ async function main() {
   const { robotId, simId } = readSelection();
   const robot = getRobotConfig(robotId);
   const simConfig = getSimConfig(robotId, simId);
+  const speed = new SpeedState(speedSliderEl, speedValueEl);
 
   applySelectionUi({ robotId, simId });
   wireSelectionButtons({ robotId, simId });
@@ -109,7 +144,7 @@ async function main() {
   }
 
   // ── Simulation ──────────────────────────────────────────────────────────────
-  const sim = simId === 2 ? new Sim2(simConfig) : new Sim1(simConfig);
+  const sim = simId === 2 ? new Sim2(simConfig, speed) : new Sim1(simConfig, speed);
   setStatus(`Loading ${sim.description} model...`);
 
   let result;

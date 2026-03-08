@@ -58,6 +58,36 @@
       white-space: nowrap;
     }
 
+    .speed-control {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 3px 10px;
+      border: 1px solid rgba(91, 200, 232, 0.18);
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.04);
+      white-space: nowrap;
+    }
+
+    .speed-label {
+      font-size: 10.5px;
+      color: #88a0b8;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .speed-slider {
+      width: 112px;
+      accent-color: #5bc8e8;
+    }
+
+    .speed-value {
+      min-width: 42px;
+      font-size: 10.5px;
+      color: #9ac8d8;
+      text-align: right;
+    }
+
     .sim-btn {
       padding: 3px 12px;
       border: 1px solid #3a6a8a;
@@ -207,6 +237,11 @@
     <span id="gp-status"></span>
     <button class="sim-btn" id="btn-robot-franka">Franka</button>
     <button class="sim-btn" id="btn-robot-ur10e">UR10e</button>
+    <label class="speed-control" for="speed-slider">
+      <span class="speed-label">Speed</span>
+      <input class="speed-slider" id="speed-slider" type="range" min="0.25" max="5.00" step="0.05" value="1.00" />
+      <span class="speed-value" id="speed-value">1.00x</span>
+    </label>
     <button class="sim-btn" id="btn-map">Map Controller</button>
     <button class="sim-btn" id="btn-reset">Reset Home</button>
     <button class="sim-btn" id="btn-sim1">Single Arm</button>

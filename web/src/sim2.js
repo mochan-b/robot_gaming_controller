@@ -19,8 +19,9 @@ const ROTATE_SPEED    = 1.2;
 const DT              = 0.002;
 
 export class Sim2 {
-  constructor(config) {
+  constructor(config, speed) {
     this.config       = config;
+    this.speed        = speed;
     this.modelUrl     = config.modelUrl;
     this.model        = null;
     this.data         = null;
@@ -70,16 +71,18 @@ export class Sim2 {
   _readLeftVelocity(gs) {
     const [lx, ly] = gs.leftStick();
     const [, dz]   = gs.dpad();
+    const speedScale = this.speed?.multiplier ?? 1;
     if (gs.triggerHeld('left'))
-      return [0, 0, 0, -lx * ROTATE_SPEED, -ly * ROTATE_SPEED, dz * ROTATE_SPEED];
-    return [-ly * TRANSLATE_SPEED, lx * TRANSLATE_SPEED, dz * TRANSLATE_SPEED, 0, 0, 0];
+      return [0, 0, 0, -lx * ROTATE_SPEED * speedScale, -ly * ROTATE_SPEED * speedScale, dz * ROTATE_SPEED * speedScale];
+    return [-ly * TRANSLATE_SPEED * speedScale, lx * TRANSLATE_SPEED * speedScale, dz * TRANSLATE_SPEED * speedScale, 0, 0, 0];
   }
 
   _readRightVelocity(gs) {
     const [rx, ry] = gs.rightStick();
     const dz = (gs.buttonHeld('y') ? 1 : 0) - (gs.buttonHeld('a') ? 1 : 0);
+    const speedScale = this.speed?.multiplier ?? 1;
     if (gs.triggerHeld('right'))
-      return [0, 0, 0, -rx * ROTATE_SPEED, -ry * ROTATE_SPEED, dz * ROTATE_SPEED];
-    return [-ry * TRANSLATE_SPEED, rx * TRANSLATE_SPEED, dz * TRANSLATE_SPEED, 0, 0, 0];
+      return [0, 0, 0, -rx * ROTATE_SPEED * speedScale, -ry * ROTATE_SPEED * speedScale, dz * ROTATE_SPEED * speedScale];
+    return [-ry * TRANSLATE_SPEED * speedScale, rx * TRANSLATE_SPEED * speedScale, dz * TRANSLATE_SPEED * speedScale, 0, 0, 0];
   }
 }
