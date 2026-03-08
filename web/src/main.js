@@ -7,6 +7,7 @@
  */
 
 import { GamepadState }                              from './gamepad.js';
+import { KeyboardState }                             from './keyboard.js';
 import { initMujoco, loadMujocoModel }               from './mujoco_loader.js';
 import { setupRenderer, buildBodyGroups, updateBodyGroups } from './renderer.js';
 import { Sim1 } from './sim1.js';
@@ -18,6 +19,34 @@ const gpEl     = document.getElementById('gp-status');
 
 const setStatus   = msg => { if (statusEl) statusEl.textContent = msg; };
 const setGpStatus = msg => { if (gpEl)     gpEl.textContent = msg; };
+
+const clampUnit = v => Math.max(-1, Math.min(1, v));
+const addVec2 = (a, b) => [
+  clampUnit((a?.[0] ?? 0) + (b?.[0] ?? 0)),
+  clampUnit((a?.[1] ?? 0) + (b?.[1] ?? 0)),
+];
+
+class CombinedInputState {
+  constructor(gamepad, keyboard) {
+    this._gamepad = gamepad;
+    this._keyboard = keyboard;
+  }
+
+  get leftGripperOpen()  { return this._gamepad.leftGripperOpen; }
+  get rightGripperOpen() { return this._gamepad.rightGripperOpen; }
+
+  leftStick()  { return addVec2(this._gamepad.leftStick(),  this._keyboard.leftStick()); }
+  rightStick() { return addVec2(this._gamepad.rightStick(), this._keyboard.rightStick()); }
+  dpad()       { return addVec2(this._gamepad.dpad(),       this._keyboard.dpad()); }
+
+  triggerHeld(side) {
+    return this._gamepad.triggerHeld(side) || this._keyboard.triggerHeld(side);
+  }
+
+  buttonHeld(name) {
+    return this._gamepad.buttonHeld(name) || this._keyboard.buttonHeld(name);
+  }
+}
 
 window.addEventListener('gamepadconnected',    e => setGpStatus(`Gamepad: ${e.gamepad.id}`));
 window.addEventListener('gamepaddisconnected', () => setGpStatus('Gamepad: not connected'));
@@ -67,16 +96,21 @@ async function main() {
 
   // ── Gamepad ─────────────────────────────────────────────────────────────────
   const gamepad = new GamepadState();
+  const keyboard = new KeyboardState(simId);
+  const input    = new CombinedInputState(gamepad, keyboard);
+  window.addEventListener('beforeunload', () => keyboard.dispose(), { once: true });
+
   setGpStatus('Gamepad: not connected — press any button to activate');
-  setStatus('Ready — connect a gamepad and press a button to start.');
+  setStatus('Ready — use gamepad or keyboard controls.');
 
   // ── Render loop ─────────────────────────────────────────────────────────────
   function loop() {
     requestAnimationFrame(loop);
 
     gamepad.update();
+    keyboard.update();
 
-    sim.update(gamepad);
+    sim.update(input);
     updateBodyGroups(bodyGroups, sim.data);
 
     three.controls.update();
