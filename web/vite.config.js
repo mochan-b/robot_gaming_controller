@@ -44,6 +44,7 @@ function serveModels() {
 }
 
 export default defineConfig({
+  base: './',
   plugins: [serveModels()],
 
   server: {

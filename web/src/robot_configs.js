@@ -1,6 +1,6 @@
 const FRANKA_SINGLE = {
   description: 'Franka Single Arm',
-  modelUrl: '/models/franka_emika_panda/scene.xml',
+  modelUrl: './models/franka_emika_panda/scene.xml',
   arm: {
     ikSite: 'ee_site',
     jointNames: ['joint1', 'joint2', 'joint3', 'joint4', 'joint5', 'joint6', 'joint7'],
@@ -15,7 +15,7 @@ const FRANKA_SINGLE = {
 
 const FRANKA_BIMANUAL = {
   description: 'Franka Bimanual',
-  modelUrl: '/models/franka_emika_panda/scene_bimanual.xml',
+  modelUrl: './models/franka_emika_panda/scene_bimanual.xml',
   leftArm: {
     ikSite: 'left_ee_site',
     jointNames: [
@@ -46,7 +46,7 @@ const FRANKA_BIMANUAL = {
 
 const UR10E_SINGLE = {
   description: 'UR10e Single Arm',
-  modelUrl: '/models/universal_robots_ur10e/scene_with_gripper.xml',
+  modelUrl: './models/universal_robots_ur10e/scene_with_gripper.xml',
   arm: {
     ikSite: 'gripper_pinch',
     jointNames: [
@@ -68,7 +68,7 @@ const UR10E_SINGLE = {
 
 const UR10E_BIMANUAL = {
   description: 'UR10e Bimanual',
-  modelUrl: '/models/universal_robots_ur10e/scene_bimanual.xml',
+  modelUrl: './models/universal_robots_ur10e/scene_bimanual.xml',
   leftArm: {
     ikSite: 'left_gripper_pinch',
     jointNames: [
