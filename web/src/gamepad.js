@@ -105,13 +105,20 @@ export class GamepadState {
   }
 
   /** (x, y): +x=right, +y=forward. Web API Y is inverted (-1=up), so we negate. */
-  leftStick()  { return [this._axis(0), -this._axis(1)]; }
+  leftStick()  { return [this._axis(this._mapping.axis_left_x),  -this._axis(this._mapping.axis_left_y)]; }
 
   /** (x, y): +x=right, +y=up. Web API Y is inverted (-1=up), so we negate. */
-  rightStick() { return [this._axis(2), -this._axis(3)]; }
+  rightStick() { return [this._axis(this._mapping.axis_right_x), -this._axis(this._mapping.axis_right_y)]; }
 
   /** (dx, dy): +dy=up, -dy=down, +dx=right, -dx=left. */
   dpad() {
+    if (this._mapping.dpad_type === 'axis') {
+      const rawX = this._gp ? (this._gp.axes[this._mapping.dpad_axis_x] ?? 0) : 0;
+      const rawY = this._gp ? (this._gp.axes[this._mapping.dpad_axis_y] ?? 0) : 0;
+      const dx = Math.abs(rawX) < 0.5 ? 0 : Math.sign(rawX);
+      const dy = Math.abs(rawY) < 0.5 ? 0 : -Math.sign(rawY); // evdev: -1=up, invert to +1=up
+      return [dx, dy];
+    }
     const up    = this._btnByKey('btn_dpad_up') ? 1 : 0;
     const down  = this._btnByKey('btn_dpad_down') ? 1 : 0;
     const left  = this._btnByKey('btn_dpad_left') ? 1 : 0;
@@ -121,11 +128,13 @@ export class GamepadState {
 
   /**
    * True when trigger is pressed past threshold.
-   * Standard gamepad exposes LT/RT as button values in the range [0, 1].
+   * Reads from axes (Linux/evdev) using the configured axis index and trigger_range.
    */
   triggerHeld(side) {
-    const key = side === 'left' ? 'btn_lt' : 'btn_rt';
-    return this._btnValByKey(key) > TRIGGER_THRESHOLD;
+    const axisKey = side === 'left' ? 'axis_lt' : 'axis_rt';
+    const raw = this._gp ? (this._gp.axes[this._mapping[axisKey]] ?? 0) : 0;
+    const [lo, hi] = this._mapping.trigger_range;
+    return (raw - lo) / (hi - lo) > TRIGGER_THRESHOLD;
   }
 
   /** True while named button is held. name: 'a','b','x','y','lb','rb' */

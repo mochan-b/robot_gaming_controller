@@ -1,6 +1,10 @@
 const STORAGE_PREFIX = 'robot-controller-web.mapping';
 
 export const DEFAULT_GAMEPAD_MAPPING = Object.freeze({
+  axis_left_x:  0,
+  axis_left_y:  1,
+  axis_right_x: 3,
+  axis_right_y: 4,
   btn_a: 0,
   btn_b: 1,
   btn_x: 2,
@@ -9,6 +13,12 @@ export const DEFAULT_GAMEPAD_MAPPING = Object.freeze({
   btn_rb: 5,
   btn_lt: 6,
   btn_rt: 7,
+  axis_lt: 2,
+  axis_rt: 5,
+  trigger_range: [-1, 1],
+  dpad_type:    'axis',
+  dpad_axis_x:  6,
+  dpad_axis_y:  7,
   btn_dpad_up: 12,
   btn_dpad_down: 13,
   btn_dpad_left: 14,
@@ -40,7 +50,13 @@ export function normalizeGamepadMapping(mapping) {
 
   for (const [key, fallback] of Object.entries(DEFAULT_GAMEPAD_MAPPING)) {
     const value = mapping[key];
-    normalized[key] = Number.isInteger(value) && value >= 0 ? value : fallback;
+    if (key === 'dpad_type') {
+      normalized[key] = (value === 'axis' || value === 'buttons') ? value : fallback;
+    } else if (key === 'trigger_range') {
+      normalized[key] = (Array.isArray(value) && value.length === 2) ? value : fallback;
+    } else {
+      normalized[key] = Number.isInteger(value) && value >= 0 ? value : fallback;
+    }
   }
 
   return normalized;

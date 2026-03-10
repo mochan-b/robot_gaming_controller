@@ -38,7 +38,7 @@ def _find_mapping(name: str, mappings: dict) -> dict:
     # Try case-insensitive word-level overlap: significant words shared between key and name
     import re
     name_words = set(re.findall(r"[a-z0-9]+", name.lower()))
-    STOPWORDS  = {"the", "for", "rev", "pad", "con", "usb", "hid", "and"}
+    STOPWORDS  = {"the", "for", "rev", "pad", "con", "usb", "hid", "and", "controller", "wireless", "gamepad", "joystick"}
     for key, mapping in mappings.items():
         if key == "default":
             continue
